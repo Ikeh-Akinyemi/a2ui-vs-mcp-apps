@@ -1,6 +1,6 @@
 import {appendFile} from 'node:fs/promises';
 import Anthropic from '@anthropic-ai/sdk';
-import {BOOKING_SCREEN, DATE, GRID_SCREEN} from './script.ts';
+import {bookingScreen, dateIn, gridScreen} from './script.ts';
 
 export interface Request {
   system: string;
@@ -42,14 +42,15 @@ function askClaude({system, messages, tools}: Request): Reply {
 
 function askScript({system, messages, tools}: Request): Reply {
   const turn = messages.filter(message => message.role === 'assistant').length;
+  const date = dateIn(String(messages[0].content));
   const say = (text: string) => ({type: 'text' as const, text});
   const call = (name: string, input: object) => ({type: 'tool_use' as const, id: `call_${turn}`, name, input});
 
   const answers = !tools
-    ? [say(system.includes('McpApp') ? GRID_SCREEN : BOOKING_SCREEN)]
+    ? [say(system.includes('McpApp') ? gridScreen(date) : bookingScreen(date))]
     : tools.some(tool => tool.name === 'open_booking_grid')
-      ? [call('open_booking_grid', {date: DATE}), say('Drag across a free time to pick it, then book.')]
-      : [call('get_screen_guide', {}), call('show_booking_screen', {ui: BOOKING_SCREEN}), say('Pick a room and a time, then book.')];
+      ? [call('open_booking_grid', {date: date ?? '2027-01-12'}), say('Drag across a free time to pick it, then book.')]
+      : [call('get_screen_guide', {}), call('show_booking_screen', {ui: bookingScreen(date)}), say('Pick a room and a time, then book.')];
   const answer = answers[Math.min(turn, answers.length - 1)];
 
   async function* text() {

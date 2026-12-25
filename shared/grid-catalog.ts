@@ -6,11 +6,16 @@ export const gridCatalog = basicCatalog.derive({
   components: ['Card', 'Column', 'Text', 'Button'],
   functions: ['required'],
   instructions: `
-- Write root first, then one part per line, so the screen appears piece by piece:
-  root = Card(body), then body = Column([title, grid, pick, book]).
-- Write the day to show to /grid/input/date, such as "2027-01-04", and add the availability grid with exactly this line:
+- Start with the day to show and a text for when nothing is picked yet:
+  $/grid/input/date = "2027-01-04"
+  $/slot/label = "Nothing picked yet"
+- Then write these two lines, and one part per line after them, so the screen appears piece by piece:
+  root = Card(body)
+  body = Column([title, grid, pick, book])
+- Add the availability grid with exactly this line. It writes the user's pick to $/slot, with label, room,
+  date, start and minutes:
   grid = McpApp($/grid/html, "Room availability", ["get_day"], data={paths: {toolInput: "/grid/input", slot: "/slot"}})
-- The grid writes what the user picks to /slot, with label, room, date, start and minutes.
-  Start /slot/label with a text that says nothing is picked yet. pick shows it.
-- book has a required check on /slot/room, and sends the event book_slot with room, date, start and minutes.`,
+- pick is a Text that shows $/slot/label.
+- book sends the event book_slot with room, date, start and minutes. This check turns it off until a time is picked:
+  checks=[?required($/slot/room, "Pick a time on the grid first.")]`,
 });

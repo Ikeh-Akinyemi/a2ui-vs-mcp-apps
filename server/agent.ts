@@ -3,7 +3,7 @@ import {A2uiError, readRendererCapabilities, type AgentToRendererMessage, type R
 import {ABOUT, generator} from './a2ui.ts';
 import {ask, type Request} from './model.ts';
 
-const ROLE = `You book meeting rooms. Answer with one short sentence and one screen.\n${ABOUT}`;
+const ROLE = `You book meeting rooms. Always answer with one short sentence and one screen. Don't ask for missing details, because the user fills them in on the screen.\n${ABOUT}`;
 
 type Usage = {type: 'usage'; input: number; output: number; retries: number};
 
@@ -24,18 +24,19 @@ export async function* answer(prompt: string, metadata: Record<string, unknown>)
         yield part;
       }
     } catch (error) {
-      if (!(error instanceof A2uiError) || retries === 2) throw error;
+      if (!(error instanceof A2uiError)) throw error;
       problem = error;
     }
     const {content, usage} = await reply.message();
     yield {type: 'usage', input: usage.input_tokens, output: usage.output_tokens, retries};
     if (!problem) return yield* fillGrid(sent);
 
-    // Remove what already reached the page, then ask again with the compiler's message.
+    // Remove what already reached the page, then ask again with the compiler's message, twice at most.
     yield* removeSurfaces(sent);
+    if (retries === 2) throw problem;
     messages.push(
       {role: 'assistant', content},
-      {role: 'user', content: `That screen didn't compile. ${problem.message} Write the whole screen again.`},
+      {role: 'user', content: `That screen didn't compile. ${problem.message} Write the whole screen again, with no other text.`},
     );
   }
 }

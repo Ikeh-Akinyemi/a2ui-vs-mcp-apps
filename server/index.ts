@@ -64,7 +64,7 @@ async function stream(res: Response, events: AsyncIterable<object> | Iterable<ob
       res.write(`data: ${JSON.stringify(event)}\n\n`);
     }
   } catch (error) {
-    console.error(error);
+    console.error(String(error));
     res.write(`data: ${JSON.stringify({type: 'text', text: String(error)})}\n\n`);
   }
   res.end();

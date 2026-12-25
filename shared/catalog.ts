@@ -7,10 +7,15 @@ export const bookingCatalog = basicCatalog.derive({
   components: ['Card', 'Column', 'Row', 'Text', 'ChoicePicker', 'DateTimeInput', 'Button'],
   functions: ['formatString'],
   instructions: `
-- Write root first, then one part per line, so the screen appears piece by piece:
-  root = Card(body), then body = Column([title, room, when, length, status, book]).
-- Bind the inputs to these paths, and give each a starting value in the same format:
-  /booking/room ["atlas"], /booking/date "2027-01-04", /booking/start "14:00", /booking/length ["60"]
-- status shows the text that availabilityMessage returns.
-- book has a check that calls isRoomFree, and sends the event book_room with room, date, start and length.`,
+- Start with a value for each input, in the same format as these:
+  $/booking/room = ["atlas"]
+  $/booking/date = "2027-01-04"
+  $/booking/start = "14:00"
+  $/booking/length = ["60"]
+- Then write these two lines, and one part per line after them, so the screen appears piece by piece:
+  root = Card(body)
+  body = Column([title, room, when, length, status, book])
+- when is a Row with a date input and a start time input. status is a Text that shows availabilityMessage.
+- book sends the event book_room with room, date, start and length. This check turns it off for a taken room:
+  checks=[?isRoomFree($/booking/room, $/booking/date, $/booking/start, $/booking/length, "Pick a free time first.")]`,
 });

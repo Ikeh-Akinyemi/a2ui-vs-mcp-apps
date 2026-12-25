@@ -41,7 +41,7 @@ pnpm lab size       # browser code and lines of code per setup
 pnpm lab mistakes   # which of the model's mistakes the A2UI compiler catches
 pnpm lab stale      # what a live check on the screen can miss
 pnpm lab sandbox    # storage and network access in each iframe
-pnpm lab measure    # tokens and render times with Claude Haiku 5.5
+pnpm lab measure    # tokens, render times and whether each screen works, with Claude Haiku 5.5
 ```
 
 `stale`, `sandbox` and `measure` use your installed Chrome. `pnpm lab measure --scripted` runs without an API key.

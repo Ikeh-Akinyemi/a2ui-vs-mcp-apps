@@ -12,6 +12,8 @@ export const SETUPS = {
   4: {name: 'MCP App inside A2UI', path: '/4-mcp-app-in-a2ui/'},
 };
 
+export type Setup = keyof typeof SETUPS;
+
 // Starts the server and your installed Chrome, hands both to `work`, and stops them afterwards.
 export async function withBrowser(work: (browser: Browser) => Promise<void>, env: Record<string, string> = {}) {
   const server = spawn(process.execPath, ['server/index.ts'], {
@@ -30,7 +32,7 @@ export async function withBrowser(work: (browser: Browser) => Promise<void>, env
 }
 
 // Opens a setup in a clean browser context.
-export async function openSetup(browser: Browser, setup: keyof typeof SETUPS) {
+export async function openSetup(browser: Browser, setup: Setup) {
   const context = await browser.newContext({viewport: {width: 800, height: 900}});
   const page = await context.newPage();
   await page.goto(`http://localhost:${PORT}${SETUPS[setup].path}`);

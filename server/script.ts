@@ -1,10 +1,8 @@
 // What the scripted model answers, so every setup runs without an API key.
-export const DATE = '2027-01-12';
-
-export const BOOKING_SCREEN = `Pick a room and a time, and I'll book it.
+export const bookingScreen = (date = '2027-01-12') => `Pick a room and a time, and I'll book it.
 <a2ui>
 $/booking/room = ["borealis"]
-$/booking/date = "${DATE}"
+$/booking/date = "${date}"
 $/booking/start = "10:00"
 $/booking/length = ["60"]
 root = Card(body)
@@ -17,9 +15,9 @@ status = Text(availabilityMessage($/booking/room, $/booking/date, $/booking/star
 book = Button(Text("Book room"), "primary", Event("book_room", {room: $/booking/room, date: $/booking/date, start: $/booking/start, length: $/booking/length}), checks=[?isRoomFree($/booking/room, $/booking/date, $/booking/start, $/booking/length, "Pick a free time first.")])
 </a2ui>`;
 
-export const GRID_SCREEN = `Drag across a free time, then book it below.
+export const gridScreen = (date = '2027-01-12') => `Drag across a free time, then book it below.
 <a2ui>
-$/grid/input/date = "${DATE}"
+$/grid/input/date = "${date}"
 $/slot/label = "Nothing picked yet"
 root = Card(body)
 body = Column([title, grid, pick, book])
@@ -28,3 +26,9 @@ grid = McpApp($/grid/html, "Room availability", ["get_day"], data={paths: {toolI
 pick = Text($/slot/label)
 book = Button(Text("Book room"), "primary", Event("book_slot", {room: $/slot/room, date: $/slot/date, start: $/slot/start, minutes: $/slot/minutes}), checks=[?required($/slot/room, "Pick a time on the grid first.")])
 </a2ui>`;
+
+// The day the prompt asks for, such as "January 12, 2027".
+export function dateIn(prompt: string) {
+  const time = Date.parse(`${prompt.match(/[A-Z][a-z]+ \d{1,2}, \d{4}/)?.[0]} UTC`);
+  return Number.isNaN(time) ? undefined : new Date(time).toISOString().slice(0, 10);
+}
