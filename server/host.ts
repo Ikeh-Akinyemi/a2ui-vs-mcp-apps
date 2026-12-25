@@ -11,7 +11,6 @@ export async function* chat(prompt: string, mcpUrl: URL) {
   const offered = tools.filter(({name}) => uiOf(name)?.visibility?.includes('model') ?? true);
   const messages: Request['messages'] = [{role: 'user', content: prompt}];
 
-  let retries = 0;
   for (let turn = 1; turn <= 8; turn++) {
     const reply = ask({
       system: 'You are a helpful assistant. Use the tools when they help. Keep your answers to one or two sentences.',
@@ -20,17 +19,17 @@ export async function* chat(prompt: string, mcpUrl: URL) {
     });
     for await (const text of reply.text) yield {type: 'text', text};
     const {content, usage} = await reply.message();
-    yield {type: 'usage', input: usage.input_tokens, output: usage.output_tokens, retries};
+    yield {type: 'usage', input: usage.input_tokens, output: usage.output_tokens};
 
     const calls = content.filter(block => block.type === 'tool_use');
     if (calls.length === 0) break;
     messages.push({role: 'assistant', content}, {role: 'user', content: []});
     for (const {id, name, input} of calls) {
       const result = await client.callTool({name, arguments: input as Record<string, unknown>});
-      if (result.isError) retries++;
       const uri = uiOf(name)?.resourceUri;
       if (uri && !result.isError) yield {type: 'app', uri, input, result};
       const text = result.content.map(block => (block.type === 'text' ? block.text : '')).join('\n');
+      if (result.isError) yield {type: 'retry', error: text};
       (messages.at(-1)!.content as object[]).push({type: 'tool_result', tool_use_id: id, content: text, is_error: result.isError ?? false});
     }
   }

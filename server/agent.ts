@@ -5,7 +5,7 @@ import {ask, type Request} from './model.ts';
 
 const ROLE = `You book meeting rooms. Always answer with one short sentence and one screen. Don't ask for missing details, because the user fills them in on the screen.\n${ABOUT}`;
 
-type Usage = {type: 'usage'; input: number; output: number; retries: number};
+type Usage = {type: 'usage'; input: number; output: number} | {type: 'retry'; error: string};
 
 // One turn with the model. Its instructions cover only the catalogs this page said it can render.
 export async function* answer(prompt: string, metadata: Record<string, unknown>): AsyncGenerator<ResponsePart | Usage> {
@@ -28,12 +28,13 @@ export async function* answer(prompt: string, metadata: Record<string, unknown>)
       problem = error;
     }
     const {content, usage} = await reply.message();
-    yield {type: 'usage', input: usage.input_tokens, output: usage.output_tokens, retries};
+    yield {type: 'usage', input: usage.input_tokens, output: usage.output_tokens};
     if (!problem) return yield* fillGrid(sent);
 
     // Remove what already reached the page, then ask again with the compiler's message, twice at most.
     yield* removeSurfaces(sent);
     if (retries === 2) throw problem;
+    yield {type: 'retry', error: problem.message};
     messages.push(
       {role: 'assistant', content},
       {role: 'user', content: `That screen didn't compile. ${problem.message} Write the whole screen again, with no other text.`},

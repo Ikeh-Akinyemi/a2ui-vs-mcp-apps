@@ -46,6 +46,8 @@ function isFree(slot: Slot) {
 export function checkAvailability(slot: Slot) {
   const room = ROOMS.find(r => r.id === slot.room);
   if (!room) return {free: false, message: 'Pick a room first.'};
+  // A screen may start with empty inputs, and an empty length would fit in anywhere.
+  if (!slot.date || !slot.start || !slot.minutes) return {free: false, message: 'Pick a date, a start time and a length.'};
   if (isFree(slot)) return {free: true, message: `${room.name} is free at ${slot.start}.`};
   const next = TIMES.find(time => time > slot.start && isFree({...slot, start: time}));
   return {

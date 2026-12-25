@@ -30,6 +30,7 @@ async function useInputs(ui: Frame, room: string, taken: string, date: string): 
   const start = ui.locator('input[type=time]').first();
   return {
     'pick a room': () => ui.getByText(new RegExp(`^\\s*${room}\\b`)).first().click(wait),
+    'pick a length': () => ui.getByText(/^\s*30\b/).first().click(wait),
     'set the start time': () => start.fill(taken, wait),
     'see that the room is taken': () => ui.getByText(`${room} is taken at ${taken}`).waitFor(wait),
     'have the button off': () => bookButton(ui).and(ui.locator(':disabled')).waitFor(wait),

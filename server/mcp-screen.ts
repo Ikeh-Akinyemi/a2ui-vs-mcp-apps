@@ -12,7 +12,7 @@ const withScreen = (value: string, messages: AgentToRendererMessage[]) => ({
   _meta: {'org.a2ui/ui': {messages}},
 });
 
-const HOW = "Write one screen and pass it to show_booking_screen. Don't show the code to the user.";
+const NEXT_STEP = 'Now write one screen and pass it to show_booking_screen. The <a2ui> block goes only into that call, not into your reply.';
 
 const processor = () => generator.createProcessor({'1.0': {supportedCatalogIds: [bookingCatalog.id]}});
 
@@ -23,7 +23,7 @@ export function addScreen(server: McpServer) {
   server.registerTool('get_screen_guide', {
     description: 'Explains how to write the screen for show_booking_screen. Call it once, before show_booking_screen.',
     inputSchema: z.object({}),
-  }, async () => text(`${HOW}\n${ABOUT}\n\n${processor().promptSnippet}`));
+  }, async () => text(`${ABOUT}\n\n${processor().promptSnippet}\n\n${NEXT_STEP}`));
 
   registerAppTool(server, 'show_booking_screen', {
     description: 'Shows a screen for booking a meeting room, written as get_screen_guide explains.',

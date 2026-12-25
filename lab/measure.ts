@@ -8,8 +8,9 @@ import {tryOut} from './try-out.ts';
 const OUT = '.lab/measure';
 const ALL = [1, 2, 3, 4] as const;
 
-// `retries` counts the screens that didn't compile, and `problem` is the step where using the screen failed.
-interface Result {setup: Setup; run: number; input: number; output: number; retries: number; first: number; complete: number; problem: string}
+// `retries` holds the compiler's message for every screen the model had to rewrite, and `problem` is the step
+// where using the screen failed.
+interface Result {setup: Setup; run: number; input: number; output: number; retries: string[]; first: number; complete: number; problem: string}
 
 // What has to be on screen, on the page itself and inside the MCP App. An A2UI screen is complete once
 // its Book button shows, and the grid draws itself in one go.
@@ -44,7 +45,8 @@ export async function run(args: string[]) {
           if (typeof result !== 'string') {
             results.push(result);
             await log(result);
-            console.log(`${label}  ${result.output} tokens out, first ${result.first} s, complete ${result.complete} s, ${result.retries} retries, ${result.problem ? `STUCK at "${result.problem}"` : 'works'}`);
+            console.log(`${label}  ${result.output} tokens out, first ${result.first} s, complete ${result.complete} s, ${result.retries.length} retries, ${result.problem ? `STUCK at "${result.problem}"` : 'works'}`);
+            for (const error of result.retries) console.log(`${' '.repeat(label.length)}  retried after: ${error.replace(/\s+/g, ' ').slice(0, 160)}`);
             break;
           }
           if (await isApiTrouble(result)) {
@@ -73,7 +75,7 @@ export async function run(args: string[]) {
       Setup: SETUPS[setup].name,
       Runs: rows.length,
       Works: rows.filter(row => !row.problem).length,
-      'No retry': rows.filter(row => row.retries === 0).length,
+      'No retry': rows.filter(row => row.retries.length === 0).length,
       'No screen': noScreen[setup],
       'Tokens out': median('output'),
       'Tokens in': median('input'),
@@ -128,7 +130,7 @@ async function measure(browser: Browser, setup: Setup, run: number): Promise<Res
       run,
       input: sum('input'),
       output: sum('output'),
-      retries: Math.max(0, ...usage.map(event => event.retries)),
+      retries: events.filter(event => event.type === 'retry').map(event => event.error),
       first: seconds(Math.min(...times.flat())),
       complete: seconds(Math.max(...times.flat())),
       problem: await tryOut(page, setup, day.toISOString().slice(0, 10)),
