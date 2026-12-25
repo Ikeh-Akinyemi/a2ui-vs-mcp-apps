@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>A2UI in our own page</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../shared/page.css" />
+  </head>
+  <body>
+    <main>
+      <h1>A2UI in our own page</h1>
+      <form>
+        <input name="prompt" aria-label="Prompt" value="Book a room for the design review on January 12, 2027" />
+        <button disabled>Send</button>
+      </form>
+      <p id="reply" aria-live="polite"></p>
+      <div id="screen"></div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

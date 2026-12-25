@@ -1,0 +1,30 @@
+/* Our own design. A2UI's components read the --a2ui-* variables, so the agent's screens match the page. */
+:root {
+  color-scheme: light dark;
+  --a2ui-color-background: light-dark(#f6f7f9, #0d1117);
+  --a2ui-color-on-background: light-dark(#1f2328, #e6edf3);
+  --a2ui-color-surface: light-dark(#fff, #161b22);
+  --a2ui-color-on-surface: light-dark(#1f2328, #e6edf3);
+  --a2ui-color-border: light-dark(#d1d9e0, #30363d);
+  --a2ui-color-primary: light-dark(#0b6bcb, #4493f8);
+  --a2ui-color-on-primary: light-dark(#fff, #0d1117);
+  --a2ui-border-radius: 12px;
+  --a2ui-card-padding: 20px;
+  --a2ui-card-margin: 0;
+  --a2ui-card-box-shadow: none;
+  --a2ui-button-margin: 0;
+  --a2ui-button-border-radius: 8px;
+}
+body { margin: 0; background: var(--a2ui-color-background); color: var(--a2ui-color-on-background); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { margin: 0 0 16px; font-size: 20px; }
+a { color: var(--a2ui-color-primary); }
+form { display: flex; gap: 8px; }
+input[name='prompt'] { flex: 1; }
+form input, form button { padding: 10px 14px; border: 1px solid var(--a2ui-color-border); border-radius: 8px; background: var(--a2ui-color-surface); color: inherit; font: inherit; }
+form button { border-color: transparent; background: var(--a2ui-color-primary); color: var(--a2ui-color-on-primary); cursor: pointer; }
+form button:disabled { opacity: 0.6; }
+#reply { min-height: 24px; margin: 20px 0 12px; }
+#screen { display: grid; gap: 12px; }
+#screen button { font: inherit; }
+#screen > iframe { width: 100%; height: 0; border: 1px solid var(--a2ui-color-border); border-radius: 12px; background: var(--a2ui-color-surface); }

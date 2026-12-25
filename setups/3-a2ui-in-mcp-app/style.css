@@ -1,0 +1,17 @@
+/* Maps the host's variables to A2UI's, so the screen follows the assistant it runs in. */
+:root {
+  color-scheme: light dark;
+  --a2ui-color-background: var(--color-background-primary, light-dark(#fff, #1a1a1a));
+  --a2ui-color-surface: var(--color-background-primary, light-dark(#fff, #1a1a1a));
+  --a2ui-color-on-surface: var(--color-text-primary, light-dark(#1f2328, #e6edf3));
+  --a2ui-color-on-background: var(--color-text-primary, light-dark(#1f2328, #e6edf3));
+  --a2ui-color-border: var(--color-border-primary, light-dark(#d1d9e0, #3d444d));
+  --a2ui-color-primary: light-dark(#0b6bcb, #4493f8);
+  --a2ui-card-background: transparent;
+  --a2ui-card-border: none;
+  --a2ui-card-box-shadow: none;
+  --a2ui-button-margin: 0;
+  font: 14px/1.5 var(--font-sans, system-ui, sans-serif);
+}
+body { margin: 0; }
+button { font: inherit; }
