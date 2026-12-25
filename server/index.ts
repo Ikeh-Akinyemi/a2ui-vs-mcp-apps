@@ -58,7 +58,11 @@ express()
 async function stream(res: Response, events: AsyncIterable<object> | Iterable<object>) {
   res.set('Content-Type', 'text/event-stream');
   try {
-    for await (const event of events) res.write(`data: ${JSON.stringify(event)}\n\n`);
+    for await (const event of events) {
+      // Stop asking the model once the page has gone.
+      if (res.destroyed) break;
+      res.write(`data: ${JSON.stringify(event)}\n\n`);
+    }
   } catch (error) {
     console.error(error);
     res.write(`data: ${JSON.stringify({type: 'text', text: String(error)})}\n\n`);

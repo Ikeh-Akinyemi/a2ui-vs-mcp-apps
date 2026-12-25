@@ -1,6 +1,6 @@
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
-import {chromium, type Browser, type Page} from 'playwright-core';
+import {chromium, type Browser, type Frame, type Page} from 'playwright-core';
 
 // The lab runs its own server on other ports, so it doesn't share bookings with `pnpm start`.
 const PORT = 3101;
@@ -39,11 +39,18 @@ export async function openSetup(browser: Browser, setup: keyof typeof SETUPS) {
 
 export const send = (page: Page) => page.getByRole('button', {name: 'Send'}).click();
 
-// The frame an MCP App runs in, two levels below the page.
-export async function appFrame(page: Page) {
-  for (;;) {
-    const frame = page.frames().find(frame => frame.parentFrame()?.parentFrame() === page.mainFrame());
-    if (frame && (await frame.locator('body').count().catch(() => 0))) return frame;
+// Runs `work` in the frame that holds the MCP App, two levels below the page. A2UI's sandbox puts an empty
+// frame there first and replaces it when the app arrives, so if the frame goes away, this tries the next one.
+export async function inApp<T>(page: Page, work: (app: Frame, timeout: number) => Promise<T>): Promise<T> {
+  const deadline = Date.now() + 60_000;
+  while (Date.now() < deadline) {
+    const app = page.frames().find(frame => frame.parentFrame()?.parentFrame() === page.mainFrame());
+    try {
+      if (app) return await work(app, Math.max(1, deadline - Date.now()));
+    } catch (error) {
+      if (!app!.isDetached()) throw error;
+    }
     await page.waitForTimeout(5);
   }
+  throw new Error('Timeout: no MCP App showed up within 60 seconds.');
 }

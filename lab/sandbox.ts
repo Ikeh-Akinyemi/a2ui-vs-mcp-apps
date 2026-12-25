@@ -1,5 +1,5 @@
 import type {Frame} from 'playwright-core';
-import {appFrame, openSetup, send, withBrowser} from './browser.ts';
+import {inApp, openSetup, send, withBrowser} from './browser.ts';
 
 // Runs the same three checks inside an MCP App in both places it can end up.
 export async function run() {
@@ -9,15 +9,15 @@ export async function run() {
     const page = await openSetup(browser, 4);
     await send(page);
     console.table({
-      'MCP Apps test host': await check(await appFrame(host)),
-      "A2UI's McpApp component": await check(await appFrame(page)),
+      'MCP Apps test host': await inApp(host, check),
+      "A2UI's McpApp component": await inApp(page, check),
     });
   });
 }
 
-async function check(frame: Frame) {
-  await frame.locator('.slot').first().waitFor();
-  return frame.evaluate(async () => {
+async function check(app: Frame, timeout: number) {
+  await app.locator('.slot').first().waitFor({timeout});
+  return app.evaluate(async () => {
     const attempt = async (check: () => unknown) => {
       try {
         return String(await check());

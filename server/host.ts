@@ -11,7 +11,7 @@ export async function* chat(prompt: string, mcpUrl: URL) {
   const offered = tools.filter(({name}) => uiOf(name)?.visibility?.includes('model') ?? true);
   const messages: Request['messages'] = [{role: 'user', content: prompt}];
 
-  for (;;) {
+  for (let turn = 1; turn <= 8; turn++) {
     const reply = ask({
       system: 'You are a helpful assistant. Use the tools when they help. Keep your answers to one or two sentences.',
       messages,
@@ -22,7 +22,7 @@ export async function* chat(prompt: string, mcpUrl: URL) {
     yield {type: 'usage', input: usage.input_tokens, output: usage.output_tokens};
 
     const calls = content.filter(block => block.type === 'tool_use');
-    if (calls.length === 0) return client.close();
+    if (calls.length === 0) break;
     messages.push({role: 'assistant', content}, {role: 'user', content: []});
     for (const {id, name, input} of calls) {
       const result = await client.callTool({name, arguments: input as Record<string, unknown>});
@@ -32,4 +32,5 @@ export async function* chat(prompt: string, mcpUrl: URL) {
       (messages.at(-1)!.content as object[]).push({type: 'tool_result', tool_use_id: id, content: text, is_error: result.isError ?? false});
     }
   }
+  await client.close();
 }
